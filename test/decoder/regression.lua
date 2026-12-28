@@ -168,6 +168,20 @@ tests['sax under a comma locale'] = function()
 	end
 end
 
+tests['sax reports non-ASCII bytes at the start of a value'] = function()
+	local sax = require 'lunajson.sax'
+	for _, json in ipairs({'\128', '[\233]', '{"x":\255}'}) do
+		local pos = string.find(json, '[\128-\255]') + 1
+		local expected = 'parse error at ' .. pos .. ': invalid value'
+		for _, size in ipairs({1, #json}) do
+			local ok, err = pcall(sax_decode, sax, json, size)
+			if ok or not string.find(err, expected, 1, true) then
+				return 'expected ' .. expected .. ', got ' .. tostring(err)
+			end
+		end
+	end
+end
+
 -- -0 must be decoded as float -0.0 even across chunk boundaries.
 tests['sax keeps -0 across chunks'] = function()
 	local sax = require 'lunajson.sax'
