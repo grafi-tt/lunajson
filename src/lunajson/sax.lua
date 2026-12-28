@@ -716,7 +716,11 @@ local function newparser(src, saxtbl)
 		f_err, f_err, f_err, f_err, f_err, f_err, f_nul, f_err,
 		f_err, f_err, f_err, f_err, f_tru, f_err, f_err, f_err,
 		f_err, f_err, f_err, f_obj, f_err, f_err, f_err, f_err,
+		__index = function()  -- non-ASCII bytes
+			return f_err
+		end
 	}
+	setmetatable(dispatcher, dispatcher)
 
 	--[[
 		public funcitons
